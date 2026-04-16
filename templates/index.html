@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dropout Risk Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        .risk-high { background: linear-gradient(135deg, #ef4444, #dc2626); }
+        .risk-medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .risk-low { background: linear-gradient(135deg, #10b981, #059669); }
+        .risk-no { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header -->
+    <header class="glass-effect shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-graduation-cap text-3xl text-purple-600"></i>
+                    <h1 class="text-2xl font-bold text-gray-800">Student Dropout Risk Predictor</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="connectionStatus" class="flex items-center">
+                        <span class="animate-pulse w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                        <span class="text-sm text-gray-600">Connected</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid lg:grid-cols-2 gap-8">
+            <!-- Input Form -->
+            <div class="glass-effect rounded-2xl shadow-xl p-6">
+                <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                    <i class="fas fa-user-graduate mr-2 text-purple-600"></i>
+                    Student Information
+                </h2>
+                
+                <form id="predictionForm" class="space-y-4">
+                    <!-- Personal Information -->
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-3">Personal Details</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+                                <select name="gender" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                                <input type="number" name="age" min="15" max="30" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="18">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Academic Information -->
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-3">Academic Performance</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Attendance (%)</label>
+                                <input type="number" name="attendance_pct" min="0" max="100" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="85">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Study Hours/Week</label>
+                                <input type="number" name="study_hours_per_week" min="0" max="50" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="20">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Previous Backlogs</label>
+                                <input type="number" name="previous_backlogs" min="0" max="10" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="0">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Mental Stress Level (1-5)</label>
+                                <select name="mental_stress_level" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Stress Level</option>
+                                    <option value="1">1 - Very Low</option>
+                                    <option value="2">2 - Low</option>
+                                    <option value="3">3 - Moderate</option>
+                                    <option value="4">4 - High</option>
+                                    <option value="5">5 - Very High</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Family Background -->
+                    <div class="border-b pb-4">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-3">Family Background</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Family Income</label>
+                                <input type="number" name="family_income" min="0" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="500000">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Parental Education</label>
+                                <select name="parental_education_level" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Education Level</option>
+                                    <option value="HighSchool">High School</option>
+                                    <option value="Graduate">Graduate</option>
+                                    <option value="Postgraduate">Postgraduate</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lifestyle & Environment -->
+                    <div class="pb-4">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-3">Lifestyle & Environment</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Internet Access</label>
+                                <select name="internet_access" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Internet Access</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Extracurricular Activities</label>
+                                <select name="extracurricular_activities" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                                    <option value="">Select Activities</option>
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Travel Time to College (km)</label>
+                                <input type="number" name="travel_time_to_college_km" min="0" max="100" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       placeholder="10">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="predictBtn" 
+                            class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-purple-700 hover:to-blue-700 transition duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-chart-line mr-2"></i>
+                        Predict Dropout Risk
+                    </button>
+
+                    <!-- AI Assistant Button -->
+                    <button type="button" id="aiAssistantBtn" 
+                            class="w-full bg-gradient-to-r from-green-600 to-teal-600 text-white font-semibold py-3 px-6 rounded-lg hover:from-green-700 hover:to-teal-700 transition duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed hidden">
+                        <i class="fas fa-robot mr-2"></i>
+                        Get AI Assistant Analysis
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div class="space-y-6">
+                <!-- Prediction Result -->
+                <div id="resultCard" class="glass-effect rounded-2xl shadow-xl p-6 hidden">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-chart-pie mr-2 text-purple-600"></i>
+                        Prediction Results
+                    </h2>
+                    
+                    <div id="riskAssessment" class="text-center mb-6">
+                        <!-- Risk level will be displayed here -->
+                    </div>
+
+                    <!-- Probability Chart -->
+                    <div class="mb-6">
+                        <canvas id="probabilityChart" width="400" height="200"></canvas>
+                    </div>
+
+                    <!-- Feature Importance -->
+                    <div id="featureImportance" class="mt-6">
+                        <h3 class="text-lg font-semibold text-gray-700 mb-3">Key Factors</h3>
+                        <div id="featureList" class="space-y-2">
+                            <!-- Feature importance will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Results -->
+                <div id="aiAssistantCard" class="glass-effect rounded-2xl shadow-xl p-6 hidden">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-robot mr-2 text-green-600"></i>
+                        AI Assistant Analysis
+                    </h2>
+                    
+                    <div id="aiAnalysis" class="space-y-6">
+                        <!-- AI analysis will be displayed here -->
+                    </div>
+                </div>
+
+                <!-- Statistics Card -->
+                <div class="glass-effect rounded-2xl shadow-xl p-6">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-info-circle mr-2 text-purple-600"></i>
+                        About This Model
+                    </h2>
+                    <div class="space-y-3 text-gray-600">
+                        <p class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                            <span>Trained on 300 student records with multiple factors affecting dropout risk</span>
+                        </p>
+                        <p class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                            <span>Uses Random Forest algorithm with high accuracy</span>
+                        </p>
+                        <p class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mr-2 mt-1"></i>
+                            <span>Considers academic, personal, and environmental factors</span>
+                        </p>
+                        <p class="flex items-start">
+                            <i class="fas fa-exclamation-triangle text-yellow-500 mr-2 mt-1"></i>
+                            <span class="text-sm">This tool is for educational purposes and should not replace professional counseling</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50">
+        <div class="bg-white rounded-lg p-6 flex flex-col items-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mb-4"></div>
+            <p class="text-gray-700">Analyzing student data...</p>
+        </div>
+    </div>
+
+    <script>
+        let probabilityChart = null;
+        let currentFormData = null;
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+            currentFormData = data; // Store form data for AI assistant
+            
+            // Show loading
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.getElementById('predictBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayResults(result);
+                    
+                    // Show AI Assistant button if dropout risk is predicted
+                    if (result.prediction === 'Yes') {
+                        document.getElementById('aiAssistantBtn').classList.remove('hidden');
+                    } else {
+                        document.getElementById('aiAssistantBtn').classList.add('hidden');
+                        document.getElementById('aiAssistantCard').classList.add('hidden');
+                    }
+                } else {
+                    showError(result.error || 'An error occurred during prediction');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+            } finally {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                document.getElementById('predictBtn').disabled = false;
+            }
+        });
+
+        // AI Assistant button click
+        document.getElementById('aiAssistantBtn').addEventListener('click', async () => {
+            if (!currentFormData) return;
+            
+            // Show loading
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            document.getElementById('aiAssistantBtn').disabled = true;
+            
+            try {
+                const response = await fetch('/ai_assistant', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(currentFormData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    displayAIAnalysis(result);
+                } else {
+                    showError(result.error || 'An error occurred during AI analysis');
+                }
+            } catch (error) {
+                showError('Network error. Please try again.');
+            } finally {
+                document.getElementById('loadingOverlay').classList.add('hidden');
+                document.getElementById('aiAssistantBtn').disabled = false;
+            }
+        });
+
+        function displayResults(result) {
+            const resultCard = document.getElementById('resultCard');
+            const riskAssessment = document.getElementById('riskAssessment');
+            
+            // Determine risk level styling
+            let riskClass = '';
+            let riskIcon = '';
+            
+            switch(result.risk_level) {
+                case 'High':
+                    riskClass = 'risk-high';
+                    riskIcon = 'fa-exclamation-triangle';
+                    break;
+                case 'Medium':
+                    riskClass = 'risk-medium';
+                    riskIcon = 'fa-exclamation-circle';
+                    break;
+                case 'Low':
+                    riskClass = 'risk-low';
+                    riskIcon = 'fa-info-circle';
+                    break;
+                default:
+                    riskClass = 'risk-no';
+                    riskIcon = 'fa-check-circle';
+            }
+            
+            // Display risk assessment
+            riskAssessment.innerHTML = `
+                <div class="${riskClass} text-white rounded-lg p-6 mb-4">
+                    <i class="fas ${riskIcon} text-4xl mb-3"></i>
+                    <h3 class="text-2xl font-bold mb-2">Risk Level: ${result.risk_level}</h3>
+                    <p class="text-lg mb-1">Dropout Risk: ${result.prediction}</p>
+                    <p class="text-sm opacity-90">Confidence: ${result.confidence}%</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 text-center">
+                    <div class="bg-gray-100 rounded-lg p-3">
+                        <p class="text-sm text-gray-600">Dropout Probability</p>
+                        <p class="text-xl font-bold text-red-600">${result.probability_dropout.toFixed(1)}%</p>
+                    </div>
+                    <div class="bg-gray-100 rounded-lg p-3">
+                        <p class="text-sm text-gray-600">Success Probability</p>
+                        <p class="text-xl font-bold text-green-600">${result.probability_no_dropout.toFixed(1)}%</p>
+                    </div>
+                </div>
+            `;
+            
+            // Create probability chart
+            createProbabilityChart(result.probability_dropout, result.probability_no_dropout);
+            
+            // Display feature importance
+            displayFeatureImportance(result.feature_importance);
+            
+            // Show result card
+            resultCard.classList.remove('hidden');
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function createProbabilityChart(dropoutProb, successProb) {
+            const ctx = document.getElementById('probabilityChart').getContext('2d');
+            
+            if (probabilityChart) {
+                probabilityChart.destroy();
+            }
+            
+            probabilityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Dropout Risk', 'Success Probability'],
+                    datasets: [{
+                        data: [dropoutProb, successProb],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.8)',
+                            'rgba(16, 185, 129, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(16, 185, 129, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function displayFeatureImportance(featureImportance) {
+            const featureList = document.getElementById('featureList');
+            const features = Object.entries(featureImportance).slice(0, 5); // Top 5 features
+            
+            featureList.innerHTML = features.map(([feature, importance]) => {
+                const percentage = (importance * 100).toFixed(1);
+                return `
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-700 capitalize">${feature.replace(/_/g, ' ')}</span>
+                        <div class="flex items-center">
+                            <div class="w-24 bg-gray-200 rounded-full h-2 mr-2">
+                                <div class="bg-purple-600 h-2 rounded-full" style="width: ${percentage}%"></div>
+                            </div>
+                            <span class="text-xs text-gray-500">${percentage}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function displayAIAnalysis(result) {
+            const aiAssistantCard = document.getElementById('aiAssistantCard');
+            const aiAnalysis = document.getElementById('aiAnalysis');
+            
+            let analysisHTML = '';
+            
+            if (result.dropout_risk) {
+                // Display risk factors
+                analysisHTML += `
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-red-800 mb-3">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>
+                            Identified Risk Factors
+                        </h3>
+                        <div class="space-y-3">
+                            ${result.risk_factors.map(risk => `
+                                <div class="bg-white rounded-lg p-3 border-l-4 ${risk.severity === 'high' ? 'border-red-500' : risk.severity === 'medium' ? 'border-yellow-500' : 'border-blue-500'}">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <h4 class="font-semibold text-gray-800">${risk.factor}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">${risk.description}</p>
+                                            <p class="text-xs text-gray-500 mt-2">${risk.impact}</p>
+                                        </div>
+                                        <span class="px-2 py-1 text-xs rounded-full ${risk.severity === 'high' ? 'bg-red-100 text-red-800' : risk.severity === 'medium' ? 'bg-yellow-100 text-yellow-800' : 'bg-blue-100 text-blue-800'}">
+                                            ${risk.severity}
+                                        </span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                // Display immediate actions
+                analysisHTML += `
+                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-orange-800 mb-3">
+                            <i class="fas fa-bolt mr-2"></i>
+                            Immediate Actions Required
+                        </h3>
+                        <ul class="space-y-2">
+                            ${result.immediate_actions.map(action => `
+                                <li class="flex items-start">
+                                    <i class="fas fa-chevron-right text-orange-600 mr-2 mt-1"></i>
+                                    <span class="text-gray-700">${action}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                // Display suggestions
+                analysisHTML += `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-green-800 mb-3">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            Recommended Interventions
+                        </h3>
+                        <div class="space-y-3">
+                            ${result.suggestions.map(suggestion => `
+                                <div class="bg-white rounded-lg p-3 border-l-4 ${suggestion.priority === 'high' ? 'border-green-500' : suggestion.priority === 'medium' ? 'border-blue-500' : 'border-gray-400'}">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="flex items-center mb-2">
+                                                <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full mr-2">
+                                                    ${suggestion.category}
+                                                </span>
+                                                <span class="text-xs ${suggestion.priority === 'high' ? 'bg-red-100 text-red-800' : suggestion.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-800'} px-2 py-1 rounded-full">
+                                                    ${suggestion.priority} priority
+                                                </span>
+                                            </div>
+                                            <h4 class="font-semibold text-gray-800">${suggestion.action}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">${suggestion.details}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                
+                // Display summary
+                analysisHTML += `
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-blue-800 mb-3">
+                            <i class="fas fa-chart-bar mr-2"></i>
+                            Risk Summary
+                        </h3>
+                        <div class="grid grid-cols-3 gap-4 text-center">
+                            <div class="bg-white rounded-lg p-3">
+                                <p class="text-2xl font-bold text-red-600">${result.summary.total_risk_factors}</p>
+                                <p class="text-xs text-gray-600">Total Risk Factors</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-3">
+                                <p class="text-2xl font-bold text-orange-600">${result.summary.high_priority_factors}</p>
+                                <p class="text-xs text-gray-600">High Priority</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-3">
+                                <p class="text-2xl font-bold text-yellow-600">${result.summary.medium_priority_factors}</p>
+                                <p class="text-xs text-gray-600">Medium Priority</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // Display preventive suggestions for low-risk students
+                analysisHTML += `
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                        <h3 class="text-lg font-semibold text-green-800 mb-3">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Low Dropout Risk - Continue Support
+                        </h3>
+                        <p class="text-gray-700 mb-4">${result.message}</p>
+                        <div class="space-y-3">
+                            ${result.preventive_suggestions.map(suggestion => `
+                                <div class="bg-white rounded-lg p-3 border-l-4 border-green-500">
+                                    <div class="flex items-start">
+                                        <div class="flex-1">
+                                            <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full mb-2 inline-block">
+                                                ${suggestion.category}
+                                            </span>
+                                            <h4 class="font-semibold text-gray-800">${suggestion.action}</h4>
+                                            <p class="text-sm text-gray-600 mt-1">${suggestion.details}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            aiAnalysis.innerHTML = analysisHTML;
+            aiAssistantCard.classList.remove('hidden');
+            aiAssistantCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showError(message) {
+            const resultCard = document.getElementById('resultCard');
+            const riskAssessment = document.getElementById('riskAssessment');
+            
+            riskAssessment.innerHTML = `
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>Error:</strong> ${message}
+                </div>
+            `;
+            
+            resultCard.classList.remove('hidden');
+            resultCard.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Check server connection
+        async function checkConnection() {
+            try {
+                const response = await fetch('/health');
+                const data = await response.json();
+                
+                if (data.status === 'healthy') {
+                    document.getElementById('connectionStatus').innerHTML = `
+                        <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                        <span class="text-sm text-gray-600">Connected</span>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('connectionStatus').innerHTML = `
+                    <span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span>
+                    <span class="text-sm text-gray-600">Disconnected</span>
+                `;
+            }
+        }
+
+        // Check connection on load
+        checkConnection();
+    </script>
+</body>
+</html>
